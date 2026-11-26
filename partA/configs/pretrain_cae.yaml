@@ -1,10 +1,11 @@
-# Final contractive AE in the full setting (90k images). Fill in the best trial from tune.yaml.
+# Final model in the full setting (90k images). Hyperparameters = best Optuna trial 18 (val k-NN 5.25%).
+# The vanilla AE uses the identical settings with lambda = 0, so the only difference is the contractive penalty.
 RUN_NAME: cae_final
 MODES: [pretrain]
-NUM_EPOCHS: 60
-LAMBDA_CONTRACTIVE: 1.0e-2
-LATENT_DIM: 256
-LEARNING_RATE: 1.0e-3
-N_PROJ: 1
+NUM_EPOCHS: 30
+LAMBDA_CONTRACTIVE: 2.4822595126136333e-04
+LATENT_DIM: 512
+LEARNING_RATE: 1.9878910020469472e-04
+N_PROJ: 4
 KNN_EVERY: 10
 KNN_BANK_N: 20000

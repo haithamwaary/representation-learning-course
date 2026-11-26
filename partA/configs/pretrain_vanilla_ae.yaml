@@ -1,10 +1,11 @@
-# Plain counterpart: the same model and settings as pretrain_cae.yaml, with lambda = 0.
+# Final model in the full setting (90k images). Hyperparameters = best Optuna trial 18 (val k-NN 5.25%).
+# The vanilla AE uses the identical settings with lambda = 0, so the only difference is the contractive penalty.
 RUN_NAME: vanilla_ae
 MODES: [pretrain]
-NUM_EPOCHS: 60
+NUM_EPOCHS: 30
 LAMBDA_CONTRACTIVE: 0.0
-LATENT_DIM: 256
-LEARNING_RATE: 1.0e-3
-N_PROJ: 1
+LATENT_DIM: 512
+LEARNING_RATE: 1.9878910020469472e-04
+N_PROJ: 4
 KNN_EVERY: 10
 KNN_BANK_N: 20000
