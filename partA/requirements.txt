@@ -1,0 +1,11 @@
+pytorch-lightning
+torchmetrics
+torchvision
+tensorboard
+datasets
+optuna
+pyyaml
+scikit-learn
+matplotlib
+pandas
+umap-learn

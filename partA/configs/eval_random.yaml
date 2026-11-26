@@ -1,0 +1,6 @@
+# Random-init encoder: k-NN and linear probe on frozen features show what the architecture gives for free.
+# Set LATENT_DIM to the value used by the final CAE.
+RUN_NAME: eval_random
+ENCODER_NAME: null
+LATENT_DIM: 256
+MODES: [knn, linear_probe]

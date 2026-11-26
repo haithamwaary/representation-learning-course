@@ -1,0 +1,23 @@
+# CPU smoke test on a tiny random subset. Not a result.
+RUN_NAME: smoke
+OUTPUT_DIR: outputs_smoke
+DEBUG_N: 1500
+VAL_PER_CLASS: 2
+NUM_WORKERS: 0
+ACCELERATOR: cpu
+PRECISION: 32-true
+BATCH_SIZE: 64
+NUM_EPOCHS: 1
+KNN_BANK_N: 500
+N_TRIALS: 2
+PROBE_EPOCHS: 2
+PROBE_WDS: [0.0]
+LABEL_FRACTIONS: [0.01, 1.0]
+FINETUNE_EPOCHS: {0.01: 1, 1.0: 1}
+FINETUNE_LRS: [1.0e-4]
+FINETUNE_BATCH_SIZE: 32
+LATENT_DIM: 64
+ROBUSTNESS_ENCODERS: [smoke, null]
+MODES: [pretrain, knn, linear_probe, finetune, robustness]
+EVAL_DATASETS: [tinyimagenet]  # CIFAR-100 download fails on a machine with an expired SSL root; use the full list elsewhere
+ENCODER_NAME: smoke

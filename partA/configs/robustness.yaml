@@ -1,0 +1,4 @@
+# Bonus: test-time corruptions (noise, blur, JPEG, occlusion) on Tiny-ImageNet test images.
+RUN_NAME: robustness
+ROBUSTNESS_ENCODERS: [cae_final, vanilla_ae, null]
+MODES: [robustness]

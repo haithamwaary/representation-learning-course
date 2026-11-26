@@ -1,0 +1,5 @@
+# Full protocol (k-NN, linear probe, 1/10/100% fine-tuning) on Tiny-ImageNet and CIFAR-100.
+RUN_NAME: eval_cae_final
+ENCODER_NAME: cae_final
+MODES: [knn, linear_probe, finetune]
+HEAD_LR_MULT: 10

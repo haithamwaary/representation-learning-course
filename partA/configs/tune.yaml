@@ -1,0 +1,8 @@
+# A2: Optuna search in the proxy setting (20k images, 15 epochs). Selected by val k-NN top-1.
+RUN_NAME: tune
+MODES: [tune]
+PRETRAIN_N: 20000
+NUM_EPOCHS: 15
+KNN_EVERY: 5
+KNN_BANK_N: 20000
+N_TRIALS: 24

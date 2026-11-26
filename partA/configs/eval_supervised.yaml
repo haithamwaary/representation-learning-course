@@ -1,0 +1,7 @@
+# Supervised baseline: the same encoder trained from scratch on the same class-balanced label subsets.
+# Set LATENT_DIM to the value used by the final CAE.
+RUN_NAME: eval_supervised
+ENCODER_NAME: null
+LATENT_DIM: 256
+FINETUNE_LRS: [3.0e-4, 1.0e-3]
+MODES: [finetune]
