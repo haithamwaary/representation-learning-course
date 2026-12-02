@@ -1,0 +1,6 @@
+# Extra evidence for A5 on the final encoders: t-SNE, nearest-neighbour retrieval grids, retrieval precision@5, effective rank.
+# Writes figures to OUTPUT_DIR/figures/ and numbers to OUTPUT_DIR/results/analyze.json. Copy both into partA/results/.
+RUN_NAME: analyze
+ANALYZE_ENCODERS: [cae_final, vanilla_ae, null]
+LATENT_DIM: 512  # the random encoder (null) has no saved file, so its width is set here
+MODES: [analyze]

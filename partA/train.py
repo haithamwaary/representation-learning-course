@@ -1,6 +1,7 @@
 import gc
 import os
 
+import numpy as np
 import optuna
 import pytorch_lightning as pl
 import torch
@@ -9,6 +10,7 @@ from pytorch_lightning.loggers import TensorBoardLogger
 from torch.utils.data import DataLoader, TensorDataset
 
 import config
+import analysis
 from callbacks import ColabProgressBar, EpochMetricsCallback, KNNEvalCallback
 from corruptions import CORRUPTIONS, corrupt
 from datamodule import ImageDataModule
@@ -247,9 +249,44 @@ def run_robustness():
         free_memory()
 
 
+def run_analyze():
+    """Extra evidence for A5, from the frozen encoders: t-SNE of 10 classes, retrieval grids, precision@5, effective rank."""
+    dm = make_dm(config.PRETRAIN_DATASET)
+    names = analysis.class_names()
+    rng = np.random.RandomState(config.SEED)
+    labels = dm.test_y  # numpy, in the same order as the test loader
+    present = np.unique(labels)
+    class_ids = np.sort(rng.choice(present, min(config.ANALYZE_TSNE_CLASSES, len(present)), replace=False))
+    query_idx = np.sort(rng.choice(len(labels), config.ANALYZE_QUERIES, replace=False))  # the same queries for every encoder
+    bank_images = dm.x[dm.full_train_idx]
+    test_images = dm.test_x
+    sub = np.where(np.isin(labels, class_ids))[0]
+    points, summary = {}, {}
+    for name in config.ANALYZE_ENCODERS:
+        encoder = build_encoder(name)
+        (bank_f, bank_y), _, (test_f, test_y) = split_features(dm, encoder)
+        idx = analysis.nearest(bank_f, test_f, config.ANALYZE_K)
+        points[str(name)] = analysis.tsne_embedding(test_f[sub], config.SEED)
+        summary[str(name)] = {
+            f"precision_at_{config.ANALYZE_K}": analysis.precision_at_k(bank_y, test_y, idx),
+            "effective_rank": analysis.effective_rank(test_f),
+            "feature_width": test_f.shape[1],
+            "silhouette_tsne_classes": analysis.silhouette(test_f[sub], test_y[sub].numpy()),
+        }
+        q = query_idx
+        analysis.plot_retrieval(
+            str(name), test_images[q], test_y[q].numpy(), bank_images[idx[q].numpy()], bank_y[idx[q]].numpy(), names,
+            out_path("figures", f"retrieval_{name}.png"),
+        )
+        print(f"Analyze {name}: {summary[str(name)]}")
+        free_memory()
+    analysis.plot_tsne(points, labels[sub], class_ids, names, out_path("figures", "tsne.png"))
+    save_results("analyze", "summary", {**summary, "tsne_classes": [names[c] for c in class_ids], "query_indices": query_idx.tolist()})
+
+
 RUNNERS = {
     "pretrain": run_pretrain, "tune": run_tune, "knn": run_knn,
-    "linear_probe": run_linear_probe, "finetune": run_finetune, "robustness": run_robustness,
+    "linear_probe": run_linear_probe, "finetune": run_finetune, "robustness": run_robustness, "analyze": run_analyze,
 }
 
 if __name__ == "__main__":

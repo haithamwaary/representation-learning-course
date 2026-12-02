@@ -21,7 +21,9 @@ N_TEST = 10_000  # images in the test set, for the standard error
 def load():
     out = {}
     for f in glob.glob(os.path.join(RES, "*.json")):
-        out[os.path.splitext(os.path.basename(f))[0]] = json.load(open(f))
+        name = os.path.splitext(os.path.basename(f))[0]
+        if name != "tinyimagenet_classes":  # the class-name list is not a result
+            out[name] = json.load(open(f))
     return out
 
 

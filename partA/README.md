@@ -26,8 +26,19 @@ on Colab a Drive folder, see `colab_partA.ipynb`). Seeds are fixed (`SEED = 42`)
 | plain AE | `python train.py --config configs/pretrain_vanilla_ae.yaml` | same, `lambda = 0` |
 | A3 protocol | `python train.py --config configs/eval_cae_final.yaml` (also `eval_vanilla_ae`, `eval_random`, `eval_supervised`) | k-NN, linear probe, 1/10/100% fine-tuning on Tiny-ImageNet and CIFAR-100 |
 | A4 bonus | `python train.py --config configs/robustness.yaml` | k-NN and linear probe under noise, blur, JPEG, occlusion |
+| A5 evidence | `python train.py --config configs/analyze.yaml` | t-SNE, nearest-neighbour retrieval grids, retrieval precision, effective rank (needs the saved encoders) |
 
 Results are merged into `OUTPUT_DIR/results/<RUN_NAME>.json`. Copy the small result files into `partA/results/`.
+
+## Analysis (no GPU needed)
+
+```bash
+python summarize_results.py     # text digest of every result file
+python make_plots.py            # all figures (results/figures/) and tables (results/tables/)
+```
+
+`analysis_partA.ipynb` runs the same code cell by cell for exploration. `make_plots.py names` rebuilds
+`results/tinyimagenet_classes.json` (class names from WordNet; needs `pip install nltk`, only for that one step).
 Never commit datasets, checkpoints or encoders (`.gitignore` covers them).
 
 ## Protocol details

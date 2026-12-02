@@ -1,19 +1,61 @@
-"""Figures and summary statistics for the report. Reads small result files from results/.
+"""Figures and tables for the report. Reads the small result files in results/, writes PNGs to results/figures/
+and markdown/CSV tables to results/tables/.
 
+    python make_plots.py            # everything
     python make_plots.py tuning     # A2: validation reconstruction error vs k-NN accuracy across trials
+    python make_plots.py labeleff   # A4: accuracy vs label fraction (top-1 and top-5)
+    python make_plots.py robustness # A4 bonus: accuracy under corruptions, relative to clean
+    python make_plots.py perclass   # A5: per-class k-NN accuracy, best and worst classes
+    python make_plots.py tables     # A3: the full protocol table, one per dataset
+    python make_plots.py names      # one-off: write results/tinyimagenet_classes.json (needs nltk + the dataset)
+
+Every plotting function is importable, so the analysis notebook can call it and change the arguments.
 """
+import json
+import os
 import sys
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 from scipy.stats import pearsonr, spearmanr
 
+from summarize_results import DATASETS, FILES, FRACTIONS, get, load, se
 
-def plot_tuning(csv="results/tune_trials.csv", out="results/figures/a2_recon_vs_knn.png"):
-    df = pd.read_csv(csv)
-    df = df[df["state"] == "COMPLETE"]
+HERE = os.path.dirname(os.path.abspath(__file__))
+RES = os.path.join(HERE, "results")
+FIG = os.path.join(RES, "figures")
+TAB = os.path.join(RES, "tables")
+
+# One colour and one marker per entity, the same in every figure (Okabe-Ito, colour-blind safe).
+COLORS = {"cae_final": "#0072B2", "vanilla_ae": "#E69F00", "supervised": "#009E73", "random": "#7F7F7F"}
+MARKERS = {"cae_final": "o", "vanilla_ae": "s", "supervised": "^", "random": "D"}
+NAMES = {"cae_final": "Contractive AE", "vanilla_ae": "Vanilla AE", "supervised": "Supervised (scratch)", "random": "Random frozen"}
+DATASET_NAMES = {"tinyimagenet": "Tiny-ImageNet", "cifar100": "CIFAR-100"}
+
+plt.rcParams.update({
+    "font.size": 8.5, "axes.titlesize": 9.5, "axes.labelsize": 8.5, "legend.fontsize": 7.5,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": "#E3E5E8", "grid.linewidth": 0.6,
+    "axes.axisbelow": True, "lines.linewidth": 1.6, "lines.markersize": 5,
+})
+
+
+def _save(fig, name):
+    os.makedirs(FIG, exist_ok=True)
+    path = os.path.join(FIG, name)
+    fig.savefig(path, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+    print("wrote", os.path.relpath(path, HERE))
+    return path
+
+
+# ---------------------------------------------------------------- A2: tuning
+def plot_tuning(csv=None, out="a2_recon_vs_knn.png"):
+    df = pd.read_csv(csv or os.path.join(RES, "tune_trials.csv"))
+    df = df[df["state"] == "COMPLETE"].reset_index(drop=True)
     recon, knn = df["user_attrs_val_recon"], df["value"] * 100
     r, rp = pearsonr(recon, knn)
     rho, sp = spearmanr(recon, knn)
@@ -26,18 +68,203 @@ def plot_tuning(csv="results/tune_trials.csv", out="results/figures/a2_recon_vs_
     ax.legend(loc="lower left", fontsize=7)
     fig.colorbar(sc, ax=ax, label="latent dim")
     fig.tight_layout()
-    fig.savefig(out, dpi=200)
+    _save(fig, out)
     print(f"{len(df)} trials | Pearson r = {r:.2f} (p={rp:.2f}) | Spearman rho = {rho:.2f} (p={sp:.2f})")
     print(f"k-NN range {knn.min():.2f}-{knn.max():.2f}%, recon range {recon.min():.3f}-{recon.max():.3f}")
     print(f"best by k-NN: trial {df.loc[best, 'number']} ({knn[best]:.2f}%, recon {recon[best]:.3f})")
     print(f"best by recon: trial {df.loc[recon.idxmin(), 'number']} (recon {recon.min():.3f}, k-NN {knn[recon.idxmin()]:.2f}%)")
-    print("\nTop 6 by k-NN:")
     cols = ["number", "value", "user_attrs_val_recon", "params_lambda_contractive", "params_latent_dim", "params_learning_rate", "params_n_proj", "duration"]
-    print(df.sort_values("value", ascending=False)[cols].head(6).to_string(index=False))
+    print("\nTop 6 by k-NN:\n", df.sort_values("value", ascending=False)[cols].head(6).to_string(index=False))
     print("\nMean k-NN (%) by latent_dim:\n", (df.groupby("params_latent_dim")["value"].mean() * 100).round(2).to_string())
     df["lam_bin"] = pd.cut(df["params_lambda_contractive"], [0, 1e-4, 1e-3, 1e-2, 1.0])
     print("\nMean k-NN (%) by lambda bin:\n", (df.groupby("lam_bin", observed=True)["value"].mean() * 100).round(2).to_string())
 
 
+# ---------------------------------------------------------------- A4: label efficiency
+def plot_labeleff(res=None, metric="top1", encoders=("cae_final", "vanilla_ae", "supervised"), out=None):
+    """Top row: accuracy against the fraction of labels used for fine-tuning (95% binomial bars on the 10k test set).
+    Bottom row: the same, as a gap to the supervised baseline in points. A bar that crosses zero is a tie."""
+    res = res or load()
+    out = out or f"a4_label_efficiency_{metric}.png"
+    fig, axes = plt.subplots(2, 2, figsize=(6.6, 4.8), sharex=True, gridspec_kw={"height_ratios": [1.5, 1]})
+    x = np.array([1, 10, 100])
+    for col, ds in enumerate(DATASETS):
+        acc = {e: np.array([get(res, e, "finetune", f"{ds}_{fr}", metric) for fr in FRACTIONS], dtype=float) for e in encoders}
+        for j, enc in enumerate(encoders):
+            err = 1.96 * np.array([se(v) for v in acc[enc]])
+            axes[0, col].errorbar(x * (1 + 0.07 * (j - 1)), 100 * acc[enc], yerr=err, color=COLORS[enc], marker=MARKERS[enc], capsize=2,
+                                  label=NAMES[enc], linewidth=1.4)
+            if enc != "supervised":
+                gap = 100 * (acc[enc] - acc["supervised"])
+                gerr = 1.96 * np.hypot([se(v) for v in acc[enc]], [se(v) for v in acc["supervised"]])
+                axes[1, col].errorbar(x * (1 + 0.07 * (j - 0.5)), gap, yerr=gerr, color=COLORS[enc], marker=MARKERS[enc], capsize=2, linewidth=1.4)
+        axes[1, col].axhline(0, color="#555", linewidth=0.8)
+        axes[0, col].set_title(DATASET_NAMES[ds])
+        axes[1, col].set_xlabel("labelled training images used (% of 90k)")
+    for ax in axes.ravel():
+        ax.set_xscale("log")
+        ax.set_xticks(x, [f"{v}%" for v in x])
+        ax.set_xlim(0.7, 150)
+        ax.minorticks_off()
+    axes[0, 0].set_ylabel(f"test {metric.replace('top', 'top-')} accuracy (%)")
+    axes[1, 0].set_ylabel("gap to supervised (points)")
+    axes[0, 0].legend(loc="upper left", frameon=False)
+    fig.tight_layout()
+    return _save(fig, out)
+
+
+# ---------------------------------------------------------------- A4 bonus: robustness
+def plot_robustness(res=None, relative=True, out=None):
+    """Accuracy under test-time corruptions, as a share of the clean accuracy of the same encoder."""
+    res = res or load()
+    r = res["robustness"]["robustness"]
+    encs = [("cae_final", "cae_final"), ("vanilla_ae", "vanilla_ae"), ("random", "None")]
+    families = [("gaussian_noise", "Gaussian noise (sigma)", [0.05, 0.1, 0.2]), ("gaussian_blur", "Gaussian blur (sigma, px)", [1.0, 1.5, 2.5]),
+                ("jpeg", "JPEG (quality)", [30, 15, 5]), ("occlusion", "Occlusion (square side, px)", [8, 16, 24])]
+    fig, axes = plt.subplots(2, 4, figsize=(7.2, 3.7), sharey="row")
+    for row, (metric, mname) in enumerate([("knn_top1", "k-NN"), ("probe_top1", "linear probe")]):
+        for col, (fam, title, levels) in enumerate(families):
+            ax = axes[row, col]
+            for name, key in encs:
+                clean = r[key]["clean"][metric]
+                ys = [r[key][f"{fam}_{lv}"][metric] / (clean if relative else 0.01) * (100 if relative else 1) for lv in levels]
+                ax.plot([0, 1, 2], ys, color=COLORS[name], marker=MARKERS[name], linestyle="--" if name == "random" else "-", label=NAMES[name])
+            ax.set_xticks([0, 1, 2], [str(lv) for lv in levels])
+            if relative:
+                ax.axhline(100, color="#999", linewidth=0.8, linestyle=":")
+            if row == 0:
+                ax.set_title(title, fontsize=7.5)
+            if col == 0:
+                ax.set_ylabel(f"{mname} (% of clean)" if relative else f"{mname} top-1 (%)")
+    axes[0, 0].legend(loc="lower left", frameon=False, fontsize=6.5)
+    fig.supxlabel("corruption strength (mild to severe)", fontsize=8)
+    fig.tight_layout()
+    return _save(fig, out or ("a4_robustness_relative.png" if relative else "a4_robustness_absolute.png"))
+
+
+# ---------------------------------------------------------------- A5: per-class
+def class_names():
+    path = os.path.join(RES, "tinyimagenet_classes.json")
+    if os.path.exists(path):
+        return [c["name"] for c in json.load(open(path))]
+    return [f"class {i}" for i in range(200)]
+
+
+def make_class_names():
+    """One-off helper: wnid -> English name through WordNet. Needs `pip install nltk` and the cached dataset."""
+    import nltk
+    from datasets import load_dataset
+    from nltk.corpus import wordnet as wn
+
+    import config
+
+    nltk.download("wordnet", quiet=True)
+    ds = load_dataset("zh-plus/tiny-imagenet", split="valid", cache_dir=os.path.join(HERE, config.DATA_DIR, "hf"))
+    out = []
+    for i, wnid in enumerate(ds.features["label"].names):
+        name = wn.synset_from_pos_and_offset("n", int(wnid[1:])).lemma_names()[0].replace("_", " ")
+        out.append({"id": i, "wnid": wnid, "name": name})
+    with open(os.path.join(RES, "tinyimagenet_classes.json"), "w") as f:
+        json.dump(out, f, indent=1)
+    print("wrote results/tinyimagenet_classes.json", len(out))
+
+
+def per_class(res=None):
+    res = res or load()
+    return {e: np.array(res[FILES[e]]["knn"]["tinyimagenet"]["test_per_class_top1"]) for e in ("cae_final", "vanilla_ae", "random")}
+
+
+def plot_perclass(res=None, out="a5_per_class.png"):
+    """Left: every class sorted by accuracy. Right: CAE against vanilla AE, class by class (50 test images per class)."""
+    pc = per_class(res)
+    fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.8))
+    for enc, acc in pc.items():
+        axes[0].plot(np.arange(200), 100 * np.sort(acc)[::-1], color=COLORS[enc], label=NAMES[enc], linestyle="--" if enc == "random" else "-")
+    axes[0].set_xlabel("classes, ranked by accuracy")
+    axes[0].set_ylabel("k-NN test top-1 per class (%)")
+    axes[0].legend(frameon=False)
+    a, b = 100 * pc["cae_final"], 100 * pc["vanilla_ae"]
+    axes[1].scatter(b, a, s=14, color=COLORS["cae_final"], alpha=0.6, edgecolor="none")
+    lim = max(a.max(), b.max()) + 3
+    axes[1].plot([0, lim], [0, lim], color="#999", linewidth=0.8, linestyle=":")
+    axes[1].set_xlabel("vanilla AE, class accuracy (%)")
+    axes[1].set_ylabel("contractive AE, class accuracy (%)")
+    axes[1].set_title(f"Pearson r = {np.corrcoef(a, b)[0, 1]:.2f}", fontsize=8)
+    fig.tight_layout()
+    return _save(fig, out)
+
+
+def table_perclass(res=None, n=10):
+    """Markdown with the best classes, and a count of classes that no encoder gets right. Written to results/tables/."""
+    pc = per_class(res)
+    names = class_names()
+    os.makedirs(TAB, exist_ok=True)
+    lines = ["# Per-class k-NN accuracy on Tiny-ImageNet test (50 images per class, so one class has a standard error of about 3-7 points)\n"]
+    for enc, acc in pc.items():
+        order = np.argsort(-acc)
+        lines.append(f"**{NAMES[enc]}**: mean {100 * acc.mean():.2f}%, {int((acc == 0).sum())} of 200 classes at 0%.  ")
+        lines.append("Best: " + ", ".join(f"{names[i]} ({100 * acc[i]:.0f}%)" for i in order[:n]) + ".  ")
+        lines.append("")
+    zero_all = [names[i] for i in range(200) if all(pc[e][i] == 0 for e in pc)]
+    lines.append(f"Classes at 0% for all three encoders: {len(zero_all)} of 200. Examples: " + ", ".join(zero_all[:15]) + ".  ")
+    diff = pc["cae_final"] - pc["vanilla_ae"]
+    top = np.argsort(-np.abs(diff))[:8]
+    lines.append("Largest CAE minus vanilla gaps (in points; compare with the per-class noise above): "
+                 + ", ".join(f"{names[i]} {100 * diff[i]:+.0f}" for i in top) + ".")
+    text = "\n".join(lines)
+    with open(os.path.join(TAB, "perclass.md"), "w", encoding="utf-8") as f:
+        f.write(text)
+    print(text)
+    return text
+
+
+# ---------------------------------------------------------------- A3: protocol table
+def table_a3(res=None):
+    """One row per encoder, one column per evaluation, cells 'top1 / top5' in %. Saved as markdown and CSV."""
+    res = res or load()
+    cols = [("k-NN", "knn", lambda ds: ds), ("linear probe", "linear_probe", lambda ds: ds)] + [
+        (f"fine-tune {int(float(fr) * 100)}%", "finetune", lambda ds, fr=fr: f"{ds}_{fr}") for fr in FRACTIONS]
+    os.makedirs(TAB, exist_ok=True)
+    out, long = {}, []
+    for ds in DATASETS:
+        rows = {}
+        for enc in ("cae_final", "vanilla_ae", "random", "supervised"):
+            row = {}
+            for cname, section, keyf in cols:
+                t1, t5 = (get(res, enc, section, keyf(ds), m) for m in ("top1", "top5"))
+                row[cname] = "-" if t1 is None else f"{100 * t1:.2f} / {100 * t5:.2f}"
+                long.append({"dataset": ds, "encoder": enc, "evaluation": cname, "top1": t1, "top5": t5})
+            rows[NAMES[enc]] = row
+        df = pd.DataFrame(rows).T
+        out[ds] = df
+        with open(os.path.join(TAB, f"a3_{ds}.md"), "w", encoding="utf-8") as f:
+            f.write(f"Test accuracy on {DATASET_NAMES[ds]}, top-1 / top-5 (%). Standard error about 0.2 points near 5%, 0.5 near 40%.\n\n")
+            try:
+                f.write(df.to_markdown())
+            except ImportError:  # to_markdown needs the optional `tabulate` package
+                f.write(df.to_string())
+    pd.DataFrame(long).to_csv(os.path.join(TAB, "a3_long.csv"), index=False)
+    print("wrote results/tables/a3_*.md and a3_long.csv")
+    return out
+
+
+def plot_all():
+    res = load()
+    plot_tuning()
+    plot_labeleff(res, "top1")
+    plot_labeleff(res, "top5")
+    plot_robustness(res, relative=True)
+    plot_robustness(res, relative=False)
+    plot_perclass(res)
+    table_a3(res)
+    table_perclass(res)
+
+
+COMMANDS = {
+    "all": plot_all, "tuning": plot_tuning, "labeleff": lambda: [plot_labeleff(metric=m) for m in ("top1", "top5")],
+    "robustness": lambda: [plot_robustness(relative=r) for r in (True, False)], "perclass": lambda: (plot_perclass(), table_perclass()),
+    "tables": table_a3, "names": make_class_names,
+}
+
 if __name__ == "__main__":
-    {"tuning": plot_tuning}[sys.argv[1] if len(sys.argv) > 1 else "tuning"]()
+    COMMANDS[sys.argv[1] if len(sys.argv) > 1 else "all"]()

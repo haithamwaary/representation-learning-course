@@ -72,3 +72,9 @@ TUNE_SPACE = {
 
 # Robustness test (mode "robustness"): encoders to compare, None = random init
 ROBUSTNESS_ENCODERS = ["cae_final", "vanilla_ae", None]
+
+# Extra evidence for A5 (mode "analyze"): t-SNE, retrieval grids, retrieval precision, effective rank.
+ANALYZE_ENCODERS = ["cae_final", "vanilla_ae", None]
+ANALYZE_TSNE_CLASSES = 10  # classes drawn at random (seeded) for the t-SNE plot
+ANALYZE_QUERIES = 6  # test images shown in the retrieval grids
+ANALYZE_K = 5  # neighbours per query
