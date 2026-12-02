@@ -1,0 +1,160 @@
+{
+  "finetune": {
+    "tinyimagenet_0.01": {
+      "encoder_lr": 0.001,
+      "n_train_images": 1000,
+      "val_top1": 0.042500000447034836,
+      "test_top1": 0.03620000183582306,
+      "test_top5": 0.1185000017285347,
+      "checkpoint": "/content/drive/MyDrive/partA_outputs/checkpoints/eval_supervised/tinyimagenet_f0.01_lr0.001/epoch=11-step=84-v1.ckpt",
+      "all_lrs": [
+        {
+          "encoder_lr": 0.0003,
+          "n_train_images": 1000,
+          "val_top1": 0.04149999842047691,
+          "test_top1": 0.035100001841783524,
+          "test_top5": 0.11969999969005585,
+          "checkpoint": "/content/drive/MyDrive/partA_outputs/checkpoints/eval_supervised/tinyimagenet_f0.01_lr0.0003/epoch=87-step=616-v1.ckpt"
+        },
+        {
+          "encoder_lr": 0.001,
+          "n_train_images": 1000,
+          "val_top1": 0.042500000447034836,
+          "test_top1": 0.03620000183582306,
+          "test_top5": 0.1185000017285347,
+          "checkpoint": "/content/drive/MyDrive/partA_outputs/checkpoints/eval_supervised/tinyimagenet_f0.01_lr0.001/epoch=11-step=84-v1.ckpt"
+        }
+      ]
+    },
+    "tinyimagenet_0.1": {
+      "encoder_lr": 0.0003,
+      "n_train_images": 9000,
+      "val_top1": 0.1256999969482422,
+      "test_top1": 0.12120000272989273,
+      "test_top5": 0.30300000309944153,
+      "checkpoint": "/content/drive/MyDrive/partA_outputs/checkpoints/eval_supervised/tinyimagenet_f0.1_lr0.0003/epoch=16-step=1190-v1.ckpt",
+      "all_lrs": [
+        {
+          "encoder_lr": 0.0003,
+          "n_train_images": 9000,
+          "val_top1": 0.1256999969482422,
+          "test_top1": 0.12120000272989273,
+          "test_top5": 0.30300000309944153,
+          "checkpoint": "/content/drive/MyDrive/partA_outputs/checkpoints/eval_supervised/tinyimagenet_f0.1_lr0.0003/epoch=16-step=1190-v1.ckpt"
+        },
+        {
+          "encoder_lr": 0.001,
+          "n_train_images": 9000,
+          "val_top1": 0.12489999830722809,
+          "test_top1": 0.11909999698400497,
+          "test_top5": 0.30550000071525574,
+          "checkpoint": "/content/drive/MyDrive/partA_outputs/checkpoints/eval_supervised/tinyimagenet_f0.1_lr0.001/epoch=20-step=1470-v1.ckpt"
+        }
+      ]
+    },
+    "tinyimagenet_1.0": {
+      "encoder_lr": 0.0003,
+      "n_train_images": 90000,
+      "val_top1": 0.2888000011444092,
+      "test_top1": 0.2851000130176544,
+      "test_top5": 0.5351999998092651,
+      "checkpoint": "/content/drive/MyDrive/partA_outputs/checkpoints/eval_supervised/tinyimagenet_f1.0_lr0.0003/epoch=17-step=12654-v1.ckpt",
+      "all_lrs": [
+        {
+          "encoder_lr": 0.0003,
+          "n_train_images": 90000,
+          "val_top1": 0.2888000011444092,
+          "test_top1": 0.2851000130176544,
+          "test_top5": 0.5351999998092651,
+          "checkpoint": "/content/drive/MyDrive/partA_outputs/checkpoints/eval_supervised/tinyimagenet_f1.0_lr0.0003/epoch=17-step=12654-v1.ckpt"
+        },
+        {
+          "encoder_lr": 0.001,
+          "n_train_images": 90000,
+          "val_top1": 0.25609999895095825,
+          "test_top1": 0.2517000138759613,
+          "test_top5": 0.508899986743927,
+          "checkpoint": "/content/drive/MyDrive/partA_outputs/checkpoints/eval_supervised/tinyimagenet_f1.0_lr0.001/epoch=19-step=14060-v1.ckpt"
+        }
+      ]
+    },
+    "cifar100_0.01": {
+      "encoder_lr": 0.001,
+      "n_train_images": 500,
+      "val_top1": 0.1096000000834465,
+      "test_top1": 0.0997999981045723,
+      "test_top5": 0.26080000400543213,
+      "checkpoint": "/content/drive/MyDrive/partA_outputs/checkpoints/eval_supervised/cifar100_f0.01_lr0.001/epoch=49-step=150-v1.ckpt",
+      "all_lrs": [
+        {
+          "encoder_lr": 0.0003,
+          "n_train_images": 500,
+          "val_top1": 0.09960000216960907,
+          "test_top1": 0.09269999712705612,
+          "test_top5": 0.2460000067949295,
+          "checkpoint": "/content/drive/MyDrive/partA_outputs/checkpoints/eval_supervised/cifar100_f0.01_lr0.0003/epoch=85-step=258-v1.ckpt"
+        },
+        {
+          "encoder_lr": 0.001,
+          "n_train_images": 500,
+          "val_top1": 0.1096000000834465,
+          "test_top1": 0.0997999981045723,
+          "test_top5": 0.26080000400543213,
+          "checkpoint": "/content/drive/MyDrive/partA_outputs/checkpoints/eval_supervised/cifar100_f0.01_lr0.001/epoch=49-step=150-v1.ckpt"
+        }
+      ]
+    },
+    "cifar100_0.1": {
+      "encoder_lr": 0.0003,
+      "n_train_images": 4500,
+      "val_top1": 0.23119999468326569,
+      "test_top1": 0.2207999974489212,
+      "test_top5": 0.4787999987602234,
+      "checkpoint": "/content/drive/MyDrive/partA_outputs/checkpoints/eval_supervised/cifar100_f0.1_lr0.0003/epoch=19-step=700-v1.ckpt",
+      "all_lrs": [
+        {
+          "encoder_lr": 0.0003,
+          "n_train_images": 4500,
+          "val_top1": 0.23119999468326569,
+          "test_top1": 0.2207999974489212,
+          "test_top5": 0.4787999987602234,
+          "checkpoint": "/content/drive/MyDrive/partA_outputs/checkpoints/eval_supervised/cifar100_f0.1_lr0.0003/epoch=19-step=700-v1.ckpt"
+        },
+        {
+          "encoder_lr": 0.001,
+          "n_train_images": 4500,
+          "val_top1": 0.2280000001192093,
+          "test_top1": 0.218299999833107,
+          "test_top5": 0.4763000011444092,
+          "checkpoint": "/content/drive/MyDrive/partA_outputs/checkpoints/eval_supervised/cifar100_f0.1_lr0.001/epoch=11-step=420-v1.ckpt"
+        }
+      ]
+    },
+    "cifar100_1.0": {
+      "encoder_lr": 0.0003,
+      "n_train_images": 45000,
+      "val_top1": 0.42179998755455017,
+      "test_top1": 0.421999990940094,
+      "test_top5": 0.7163000106811523,
+      "checkpoint": "/content/drive/MyDrive/partA_outputs/checkpoints/eval_supervised/cifar100_f1.0_lr0.0003/epoch=19-step=7020.ckpt",
+      "all_lrs": [
+        {
+          "encoder_lr": 0.0003,
+          "n_train_images": 45000,
+          "val_top1": 0.42179998755455017,
+          "test_top1": 0.421999990940094,
+          "test_top5": 0.7163000106811523,
+          "checkpoint": "/content/drive/MyDrive/partA_outputs/checkpoints/eval_supervised/cifar100_f1.0_lr0.0003/epoch=19-step=7020.ckpt"
+        },
+        {
+          "encoder_lr": 0.001,
+          "n_train_images": 45000,
+          "val_top1": 0.4113999903202057,
+          "test_top1": 0.40959998965263367,
+          "test_top5": 0.7089999914169312,
+          "checkpoint": "/content/drive/MyDrive/partA_outputs/checkpoints/eval_supervised/cifar100_f1.0_lr0.001/epoch=16-step=5967.ckpt"
+        }
+      ]
+    }
+  }
+}

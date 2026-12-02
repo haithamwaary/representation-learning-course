@@ -1,0 +1,14 @@
+{
+  "pretrain": {
+    "tinyimagenet": {
+      "learning_rate": 0.00019878910020469472,
+      "latent_dim": 512,
+      "lambda_contractive": 0.0,
+      "n_proj": 4,
+      "val_recon": 0.17818297445774078,
+      "val_knn_top1": 0.045499999076128006,
+      "val_knn_top5": 0.1307000070810318,
+      "epochs": 30
+    }
+  }
+}

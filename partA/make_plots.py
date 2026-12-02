@@ -21,7 +21,7 @@ def plot_tuning(csv="results/tune_trials.csv", out="results/figures/a2_recon_vs_
     sc = ax.scatter(recon, knn, c=df["params_latent_dim"], cmap="viridis", s=36, edgecolor="k", linewidth=0.4)
     best = df["value"].idxmax()
     ax.scatter(recon[best], knn[best], s=140, facecolor="none", edgecolor="red", linewidth=1.5, label="selected (best k-NN)")
-    ax.set_xlabel("validation reconstruction MSE (lower = better reconstruction)")
+    ax.set_xlabel("validation reconstruction MSE")
     ax.set_ylabel("validation k-NN top-1 (%)")
     ax.legend(loc="lower left", fontsize=7)
     fig.colorbar(sc, ax=ax, label="latent dim")
