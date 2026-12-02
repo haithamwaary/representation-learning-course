@@ -230,6 +230,7 @@ def run_robustness():
             corrupted[f"{family}_{level}"] = corrupt(test_x, family, level, seed=config.SEED)
     for name in config.ROBUSTNESS_ENCODERS:
         encoder = build_encoder(name)
+        print(f"Robustness encoder {name}: latent dim {encoder_info(name)[1]}")  # a random encoder takes its width from config
         (bank_f, bank_y), val, test = split_features(dm, encoder)
         result, probe, mean, std = best_probe((bank_f, bank_y), val, test, dm.num_classes)
         table = {}
