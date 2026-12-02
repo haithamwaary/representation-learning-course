@@ -1,0 +1,44 @@
+{
+  "analyze": {
+    "summary": {
+      "cae_final": {
+        "precision_at_5": 0.03500000014901161,
+        "effective_rank": 39.913082122802734,
+        "feature_width": 512,
+        "silhouette_tsne_classes": -0.037355050444602966
+      },
+      "vanilla_ae": {
+        "precision_at_5": 0.03652000054717064,
+        "effective_rank": 69.62711334228516,
+        "feature_width": 512,
+        "silhouette_tsne_classes": -0.027973415330052376
+      },
+      "None": {
+        "precision_at_5": 0.03125999867916107,
+        "effective_rank": 126.95872497558594,
+        "feature_width": 512,
+        "silhouette_tsne_classes": -0.014788839966058731
+      },
+      "tsne_classes": [
+        "sea slug",
+        "cougar",
+        "bison",
+        "binoculars",
+        "freight car",
+        "obelisk",
+        "punching bag",
+        "vestment",
+        "goose",
+        "mashed potato"
+      ],
+      "query_indices": [
+        718,
+        3132,
+        3898,
+        4123,
+        6111,
+        6206
+      ]
+    }
+  }
+}
