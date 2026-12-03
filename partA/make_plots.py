@@ -251,58 +251,104 @@ def table_a3(res=None):
 
 # ---------------------------------------------------------------- optional: one-factor lambda sweep
 def sweep_table(res=None):
-    """Rows of the lambda sweep (results/lambda_sweep.json), sorted by lambda."""
+    """One row per lambda (results/lambda_sweep.json), sorted. Differences are against lambda = 0, with a 95% interval."""
     res = res or load()
     d = res.get("lambda_sweep", {}).get("lambda_sweep", {})
     rows = []
     for key, v in d.items():
-        lam = float(key)
-        share = v["weighted_penalty"] / v["train_recon"] if "weighted_penalty" in v and v.get("train_recon") else float("nan")
-        rows.append({"lambda": lam, "val_knn_top1": 100 * v["val_knn_top1"], "val_knn_top5": 100 * v["val_knn_top5"],
-                     "val_recon": v["val_recon"], "penalty_vs_recon": share})
-    return pd.DataFrame(rows).sort_values("lambda").reset_index(drop=True)
+        rows.append({
+            "lambda": float(key), "val_knn_top1": 100 * v["val_knn_top1"], "val_knn_top5": 100 * v["val_knn_top5"],
+            "val_recon": v["val_recon"], "jacobian_sq": v.get("train_penalty", float("nan")),
+            "penalty_vs_recon": v["weighted_penalty"] / v["train_recon"] if "weighted_penalty" in v else float("nan"),
+        })
+    df = pd.DataFrame(rows).sort_values("lambda").reset_index(drop=True)
+    if (df["lambda"] == 0).any():
+        base = df.loc[df["lambda"] == 0].iloc[0]
+        for m in ("top1", "top5"):
+            col = f"val_knn_{m}"
+            df[f"d_{m}_vs_0"] = df[col] - base[col]
+            ci = 1.96 * np.hypot([se(v / 100) for v in df[col]], se(base[col] / 100))
+            df[f"{m}_verdict"] = np.where(df["lambda"] == 0, "reference", np.where(np.abs(df[f"d_{m}_vs_0"]) < ci, "tie", np.where(df[f"d_{m}_vs_0"] > 0, "better", "worse")))
+    return df
+
+
+def _lambda_axis(ax, zero_x, decades, label_zero=True):
+    ax.set_xscale("log")
+    ax.set_xlabel("λ")
+    ax.set_xticks(([zero_x] if label_zero else []) + decades,
+                  (["0"] if label_zero else []) + [f"1e{int(round(np.log10(t)))}" if t != 1 else "1" for t in decades])
+    ax.minorticks_off()
 
 
 def plot_lambda_sweep(res=None, out="a2_lambda_sweep.png", selected=2.48e-4):
-    """Validation k-NN, reconstruction and the size of the penalty term against lambda; everything else fixed.
-    lambda = 0 is drawn at the left edge with its own tick. Bars are 95% binomial intervals on 10k validation images."""
+    """Six panels against lambda, everything else fixed (proxy runs, validation split):
+    k-NN top-1, k-NN top-5, reconstruction; the encoder's sensitivity ||dh/dx||^2_F, the share of the penalty in the
+    loss, and the accuracy-sensitivity trade-off. lambda = 0 (vanilla reference) is the orange square at the left."""
     df = sweep_table(res)
     if df.empty:
         print("no lambda_sweep results yet")
         return None
     pos = df["lambda"][df["lambda"] > 0]
-    zero_x = 10 ** (np.floor(np.log10(pos.min())) - 1) if len(pos) else 1e-6
+    zero_x = 10 ** (np.floor(np.log10(pos.min())) - 1)
     x = np.where(df["lambda"] > 0, df["lambda"], zero_x).astype(float)
-    fig, axes = plt.subplots(1, 3, figsize=(7.4, 2.5))
     m = (df["lambda"] > 0).to_numpy()
-    for ax, col in ((axes[0], "val_knn_top1"), (axes[1], "val_recon")):
-        y = df[col].to_numpy()
-        err = 1.96 * np.array([se(v / 100) for v in y]) if col == "val_knn_top1" else None
-        ax.errorbar(x[m], y[m], yerr=None if err is None else err[m], color=COLORS["cae_final"], marker="o", capsize=2, label="λ > 0")
-        if (~m).any():  # lambda = 0 is the vanilla reference: its own marker, not joined to the curve
-            ax.errorbar(x[~m], y[~m], yerr=None if err is None else err[~m], color=COLORS["vanilla_ae"], marker="s",
-                        linestyle="none", capsize=2, label="λ = 0")
-    axes[0].set_ylabel("val k-NN top-1 (%)")
-    axes[1].set_ylabel("val reconstruction MSE")
-    axes[2].plot(x[m], df["penalty_vs_recon"][m], color=COLORS["cae_final"], marker="o")
-    axes[2].set_yscale("log")
-    axes[2].set_ylabel("λ·penalty / reconstruction")
-    sel = np.isclose(df["lambda"], selected)
-    for ax, col in ((axes[0], "val_knn_top1"), (axes[1], "val_recon")):
-        if sel.any():
-            ax.scatter(x[sel], df[col][sel], s=110, facecolor="none", edgecolor="red", linewidth=1.3, zorder=5)
     lo = int(np.log10(zero_x)) + 1
     decades = [10.0 ** k for k in range(lo, 1, 2)]
     if decades[-1] != 1.0:
         decades.append(1.0)
-    for ax in axes:
-        ax.set_xscale("log")
-        ax.set_xlabel("λ")
-    for ax in axes[:2]:
-        ax.set_xticks([zero_x] + decades, ["0"] + [f"1e{int(round(np.log10(t)))}" if t != 1 else "1" for t in decades])
-        ax.minorticks_off()
-    axes[0].legend(frameon=False, fontsize=6.5, loc="lower left")
-    axes[0].set_title("red ring: selected λ", fontsize=7.5)
+    sel = np.isclose(df["lambda"].to_numpy(), selected)
+    fig, axes = plt.subplots(2, 3, figsize=(7.6, 4.8))
+    panels = [("val_knn_top1", "val k-NN top-1 (%)", True), ("val_knn_top5", "val k-NN top-5 (%)", True), ("val_recon", "val reconstruction MSE", False)]
+    for ax, (col, lab, bars) in zip(axes[0], panels):
+        y = df[col].to_numpy()
+        err = 1.96 * np.array([se(v / 100) for v in y]) if bars else None
+        ax.errorbar(x[m], y[m], yerr=None if err is None else err[m], color=COLORS["cae_final"], marker="o", capsize=2, label="λ > 0")
+        ax.errorbar(x[~m], y[~m], yerr=None if err is None else err[~m], color=COLORS["vanilla_ae"], marker="s", linestyle="none", capsize=2, label="λ = 0")
+        if bars:  # the lambda = 0 interval as a band, so ties with the vanilla reference are easy to see
+            ax.axhspan(y[~m][0] - err[~m][0], y[~m][0] + err[~m][0], color=COLORS["vanilla_ae"], alpha=0.12, linewidth=0)
+        if sel.any():
+            ax.scatter(x[sel], y[sel], s=110, facecolor="none", edgecolor="red", linewidth=1.3, zorder=5)
+        ax.set_ylabel(lab)
+        _lambda_axis(ax, zero_x, decades)
+    axes[0, 0].legend(frameon=False, fontsize=6.5, loc="lower left")
+    axes[1, 0].plot(x[m], df["jacobian_sq"][m], color=COLORS["cae_final"], marker="o")
+    axes[1, 0].set_yscale("log")
+    axes[1, 0].set_ylabel(r"$\|\partial h/\partial x\|_F^2$ (train, last epoch)")
+    _lambda_axis(axes[1, 0], zero_x, decades, label_zero=False)
+    axes[1, 1].plot(x[m], df["penalty_vs_recon"][m], color=COLORS["cae_final"], marker="o")
+    axes[1, 1].set_ylabel("λ·penalty / reconstruction")
+    _lambda_axis(axes[1, 1], zero_x, decades, label_zero=False)
+    ax = axes[1, 2]
+    sc = ax.scatter(df["jacobian_sq"][m], df["val_knn_top1"][m], c=np.log10(df["lambda"][m]), cmap="viridis", s=34, edgecolor="k", linewidth=0.4)
+    ax.set_xscale("log")
+    ax.set_xlabel(r"$\|\partial h/\partial x\|_F^2$ (sensitivity)")
+    ax.set_ylabel("val k-NN top-1 (%)")
+    fig.colorbar(sc, ax=ax, label="log10 λ")
+    axes[0, 0].set_title("red ring: selected λ; band: λ = 0 ± 95%", fontsize=7)
+    fig.tight_layout()
+    return _save(fig, out)
+
+
+def plot_lambda_vs_tuning(res=None, csv=None, out="a2_lambda_sweep_vs_tuning.png"):
+    """The clean sweep (one factor) next to the 24 Optuna trials (all factors moving), k-NN against lambda."""
+    df = sweep_table(res)
+    t = pd.read_csv(csv or os.path.join(RES, "tune_trials.csv"))
+    t = t[t["state"] == "COMPLETE"]
+    if df.empty:
+        print("no lambda_sweep results yet")
+        return None
+    fig, ax = plt.subplots(figsize=(6.6, 3.0))
+    m = df["lambda"] > 0
+    ax.plot(df["lambda"][m], df["val_knn_top1"][m], color=COLORS["cae_final"], marker="o", label="sweep: only λ changes (d = 512, n_proj = 4)")
+    for d, mk in ((64, "v"), (128, "<"), (256, "s"), (512, "D")):
+        q = t[t["params_latent_dim"] == d]
+        ax.scatter(q["params_lambda_contractive"], 100 * q["value"], marker=mk, s=26, color="#9AA0A6", edgecolor="#555", linewidth=0.4, label=f"Optuna trial, d = {d}")
+    if (~m).any():
+        ax.axhline(df["val_knn_top1"][~m].iloc[0], color=COLORS["vanilla_ae"], linestyle="--", linewidth=1, label="sweep: λ = 0")
+    ax.set_xscale("log")
+    ax.set_xlabel("λ")
+    ax.set_ylabel("val k-NN top-1 (%)")
+    ax.legend(frameon=False, fontsize=6.5, loc="center left", bbox_to_anchor=(1.01, 0.5))
     fig.tight_layout()
     return _save(fig, out)
 
@@ -318,12 +364,13 @@ def plot_all():
     table_a3(res)
     table_perclass(res)
     plot_lambda_sweep(res)
+    plot_lambda_vs_tuning(res)
 
 
 COMMANDS = {
     "all": plot_all, "tuning": plot_tuning, "labeleff": lambda: [plot_labeleff(metric=m) for m in ("top1", "top5")],
     "robustness": lambda: [plot_robustness(relative=r) for r in (True, False)], "perclass": lambda: (plot_perclass(), table_perclass()),
-    "tables": table_a3, "names": make_class_names, "lambda": lambda: (print(sweep_table().round(4).to_string(index=False)), plot_lambda_sweep()),
+    "tables": table_a3, "names": make_class_names, "lambda": lambda: (print(sweep_table().round(4).to_string(index=False)), plot_lambda_sweep(), plot_lambda_vs_tuning()),
 }
 
 if __name__ == "__main__":
