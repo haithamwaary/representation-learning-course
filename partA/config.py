@@ -78,3 +78,7 @@ ANALYZE_ENCODERS = ["cae_final", "vanilla_ae", None]
 ANALYZE_TSNE_CLASSES = 10  # classes drawn at random (seeded) for the t-SNE plot
 ANALYZE_QUERIES = 6  # test images shown in the retrieval grids
 ANALYZE_K = 5  # neighbours per query
+
+# Optional one-factor test (mode "lambda_sweep"): everything fixed, only lambda changes. 0 = vanilla reference;
+# 2.48e-4 repeats the selected tuning trial as a reproducibility check.
+LAMBDA_SWEEP = [0.0, 1e-5, 1e-4, 2.48e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1, 3e-1, 1.0]

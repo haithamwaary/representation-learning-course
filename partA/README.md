@@ -26,6 +26,7 @@ on Colab a Drive folder, see `colab_partA.ipynb`). Seeds are fixed (`SEED = 42`)
 | plain AE | `python train.py --config configs/pretrain_vanilla_ae.yaml` | same, `lambda = 0` |
 | A3 protocol | `python train.py --config configs/eval_cae_final.yaml` (also `eval_vanilla_ae`, `eval_random`, `eval_supervised`) | k-NN, linear probe, 1/10/100% fine-tuning on Tiny-ImageNet and CIFAR-100 |
 | A4 bonus | `python train.py --config configs/robustness.yaml` | k-NN and linear probe under noise, blur, JPEG, occlusion |
+| optional λ test | `python train.py --config configs/lambda_sweep.yaml` | only λ changes (0 to 1), everything else fixed; short runs judged by val k-NN |
 | A5 evidence | `python train.py --config configs/analyze.yaml` | t-SNE, nearest-neighbour retrieval grids, retrieval precision, effective rank (needs the saved encoders) |
 
 Results are merged into `OUTPUT_DIR/results/<RUN_NAME>.json`. Copy the small result files into `partA/results/`.

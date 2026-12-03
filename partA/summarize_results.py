@@ -1,7 +1,7 @@
 """Compact text digest of everything in results/*.json, so the whole picture fits on one screen.
 
     python summarize_results.py              # all sections
-    python summarize_results.py a3 labeleff  # only some: pretrain a3 rank labeleff robust perclass
+    python summarize_results.py a3 labeleff  # only some: pretrain a3 rank labeleff robust perclass lambda
 """
 import glob
 import json
@@ -150,7 +150,21 @@ def perclass(res):
         print(f"\n  CAE and vanilla AE share {agree} of their 20 best classes")
 
 
-SECTIONS = {"pretrain": pretrain, "a3": a3, "rank": rank, "labeleff": labeleff, "robust": robust, "perclass": perclass}
+def lam(res):
+    d = res.get("lambda_sweep", {}).get("lambda_sweep")
+    if not d:
+        print("\n(no lambda_sweep.json yet)")
+        return
+    rows = []
+    for key in sorted(d, key=float):
+        v = d[key]
+        share = f"{v['weighted_penalty'] / v['train_recon']:.3g}" if "weighted_penalty" in v else "-"
+        rows.append([key, pct(v["val_knn_top1"]), pct(v["val_knn_top5"]), f"{v['val_recon']:.4f}", share])
+    table("Optional lambda sweep (proxy runs, everything else fixed; val k-NN, 2 standard errors ~0.45 points)",
+          ["lambda", "kNN top1 %", "top5 %", "val recon", "lambda*penalty / recon"], rows)
+
+
+SECTIONS = {"pretrain": pretrain, "a3": a3, "rank": rank, "labeleff": labeleff, "robust": robust, "perclass": perclass, "lambda": lam}
 
 if __name__ == "__main__":
     res = load()

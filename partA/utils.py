@@ -8,7 +8,7 @@ import yaml
 import config
 from model import ConvEncoder
 
-MODES = ("pretrain", "tune", "knn", "linear_probe", "finetune", "robustness", "analyze")
+MODES = ("pretrain", "tune", "knn", "linear_probe", "finetune", "robustness", "analyze", "lambda_sweep")
 
 
 def parse_args():
@@ -21,7 +21,8 @@ def parse_args():
             "tune: Optuna search, selected by k-NN accuracy. "
             "knn / linear_probe / finetune: the evaluation protocol for config.ENCODER_NAME "
             "(None = random init; finetune from None is the supervised baseline). "
-            "robustness: corrupted-input test. analyze: t-SNE, retrieval grids and retrieval precision for the report. Default: config.MODES."
+            "robustness: corrupted-input test. analyze: t-SNE, retrieval grids and retrieval precision for the report. "
+            "lambda_sweep: short runs that change only lambda, judged by k-NN. Default: config.MODES."
         ),
     )
     return parser.parse_args()

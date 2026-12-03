@@ -7,6 +7,7 @@ and markdown/CSV tables to results/tables/.
     python make_plots.py robustness # A4 bonus: accuracy under corruptions, relative to clean
     python make_plots.py perclass   # A5: per-class k-NN accuracy, best and worst classes
     python make_plots.py tables     # A3: the full protocol table, one per dataset
+    python make_plots.py lambda     # optional lambda sweep: k-NN, reconstruction and penalty size against lambda
     python make_plots.py names      # one-off: write results/tinyimagenet_classes.json (needs nltk + the dataset)
 
 Every plotting function is importable, so the analysis notebook can call it and change the arguments.
@@ -248,6 +249,64 @@ def table_a3(res=None):
     return out
 
 
+# ---------------------------------------------------------------- optional: one-factor lambda sweep
+def sweep_table(res=None):
+    """Rows of the lambda sweep (results/lambda_sweep.json), sorted by lambda."""
+    res = res or load()
+    d = res.get("lambda_sweep", {}).get("lambda_sweep", {})
+    rows = []
+    for key, v in d.items():
+        lam = float(key)
+        share = v["weighted_penalty"] / v["train_recon"] if "weighted_penalty" in v and v.get("train_recon") else float("nan")
+        rows.append({"lambda": lam, "val_knn_top1": 100 * v["val_knn_top1"], "val_knn_top5": 100 * v["val_knn_top5"],
+                     "val_recon": v["val_recon"], "penalty_vs_recon": share})
+    return pd.DataFrame(rows).sort_values("lambda").reset_index(drop=True)
+
+
+def plot_lambda_sweep(res=None, out="a2_lambda_sweep.png", selected=2.48e-4):
+    """Validation k-NN, reconstruction and the size of the penalty term against lambda; everything else fixed.
+    lambda = 0 is drawn at the left edge with its own tick. Bars are 95% binomial intervals on 10k validation images."""
+    df = sweep_table(res)
+    if df.empty:
+        print("no lambda_sweep results yet")
+        return None
+    pos = df["lambda"][df["lambda"] > 0]
+    zero_x = 10 ** (np.floor(np.log10(pos.min())) - 1) if len(pos) else 1e-6
+    x = np.where(df["lambda"] > 0, df["lambda"], zero_x).astype(float)
+    fig, axes = plt.subplots(1, 3, figsize=(7.4, 2.5))
+    m = (df["lambda"] > 0).to_numpy()
+    for ax, col in ((axes[0], "val_knn_top1"), (axes[1], "val_recon")):
+        y = df[col].to_numpy()
+        err = 1.96 * np.array([se(v / 100) for v in y]) if col == "val_knn_top1" else None
+        ax.errorbar(x[m], y[m], yerr=None if err is None else err[m], color=COLORS["cae_final"], marker="o", capsize=2, label="λ > 0")
+        if (~m).any():  # lambda = 0 is the vanilla reference: its own marker, not joined to the curve
+            ax.errorbar(x[~m], y[~m], yerr=None if err is None else err[~m], color=COLORS["vanilla_ae"], marker="s",
+                        linestyle="none", capsize=2, label="λ = 0")
+    axes[0].set_ylabel("val k-NN top-1 (%)")
+    axes[1].set_ylabel("val reconstruction MSE")
+    axes[2].plot(x[m], df["penalty_vs_recon"][m], color=COLORS["cae_final"], marker="o")
+    axes[2].set_yscale("log")
+    axes[2].set_ylabel("λ·penalty / reconstruction")
+    sel = np.isclose(df["lambda"], selected)
+    for ax, col in ((axes[0], "val_knn_top1"), (axes[1], "val_recon")):
+        if sel.any():
+            ax.scatter(x[sel], df[col][sel], s=110, facecolor="none", edgecolor="red", linewidth=1.3, zorder=5)
+    lo = int(np.log10(zero_x)) + 1
+    decades = [10.0 ** k for k in range(lo, 1, 2)]
+    if decades[-1] != 1.0:
+        decades.append(1.0)
+    for ax in axes:
+        ax.set_xscale("log")
+        ax.set_xlabel("λ")
+    for ax in axes[:2]:
+        ax.set_xticks([zero_x] + decades, ["0"] + [f"1e{int(round(np.log10(t)))}" if t != 1 else "1" for t in decades])
+        ax.minorticks_off()
+    axes[0].legend(frameon=False, fontsize=6.5, loc="lower left")
+    axes[0].set_title("red ring: selected λ", fontsize=7.5)
+    fig.tight_layout()
+    return _save(fig, out)
+
+
 def plot_all():
     res = load()
     plot_tuning()
@@ -258,12 +317,13 @@ def plot_all():
     plot_perclass(res)
     table_a3(res)
     table_perclass(res)
+    plot_lambda_sweep(res)
 
 
 COMMANDS = {
     "all": plot_all, "tuning": plot_tuning, "labeleff": lambda: [plot_labeleff(metric=m) for m in ("top1", "top5")],
     "robustness": lambda: [plot_robustness(relative=r) for r in (True, False)], "perclass": lambda: (plot_perclass(), table_perclass()),
-    "tables": table_a3, "names": make_class_names,
+    "tables": table_a3, "names": make_class_names, "lambda": lambda: (print(sweep_table().round(4).to_string(index=False)), plot_lambda_sweep()),
 }
 
 if __name__ == "__main__":

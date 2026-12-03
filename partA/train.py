@@ -1,4 +1,5 @@
 import gc
+import json
 import os
 
 import numpy as np
@@ -71,6 +72,9 @@ def pretrain_once(hparams, tag, checkpoint):
     resume = last if checkpoint and config.RESUME and os.path.exists(last) else None
     trainer.fit(model, dm, ckpt_path=resume)
     metrics = {k: trainer.callback_metrics[k].item() for k in ("val_recon", "val_knn_top1", "val_knn_top5")}
+    for k in ("train_recon", "train_penalty"):  # last-epoch training terms (no penalty is logged when lambda = 0)
+        if k in trainer.callback_metrics:
+            metrics[k] = trainer.callback_metrics[k].item()
     return model, metrics
 
 
@@ -112,6 +116,29 @@ def run_tune():
     csv = out_path("results", f"{config.RUN_NAME}_trials.csv")
     study.trials_dataframe().to_csv(csv, index=False)
     print("Best trial:", study.best_trial.params, "val k-NN top-1", study.best_value, "->", csv)
+
+
+def run_lambda_sweep():
+    """One-factor test: every setting fixed, only lambda changes. Short (proxy) runs judged by validation k-NN.
+
+    Each result is saved as soon as its run ends, and values already in the results file are skipped,
+    so a Colab disconnect loses at most one run.
+    """
+    path = out_path("results", f"{config.RUN_NAME}.json")
+    done = json.load(open(path)).get("lambda_sweep", {}) if os.path.exists(path) else {}
+    for lam in config.LAMBDA_SWEEP:
+        key = f"{lam:g}"
+        if key in done:
+            print(f"lambda {key}: already done, skipped")
+            continue
+        hp = {**default_hparams(), "lambda_contractive": lam}
+        model, metrics = pretrain_once(hp, f"lambda_{key}", checkpoint=False)
+        if "train_penalty" in metrics:  # how big the penalty term is next to the reconstruction term
+            metrics["weighted_penalty"] = lam * metrics["train_penalty"]
+        save_results("lambda_sweep", key, {**hp, **metrics, "epochs": config.NUM_EPOCHS, "n_train": config.PRETRAIN_N})
+        print(f"lambda {key}: val k-NN top-1 {100 * metrics['val_knn_top1']:.2f}%, val recon {metrics['val_recon']:.4f}")
+        del model
+        free_memory()
 
 
 # ---------------------------------------------------------------- evaluation protocol
@@ -287,6 +314,7 @@ def run_analyze():
 RUNNERS = {
     "pretrain": run_pretrain, "tune": run_tune, "knn": run_knn,
     "linear_probe": run_linear_probe, "finetune": run_finetune, "robustness": run_robustness, "analyze": run_analyze,
+    "lambda_sweep": run_lambda_sweep,
 }
 
 if __name__ == "__main__":

@@ -1,0 +1,12 @@
+# Optional lambda test: one factor at a time. Every setting is fixed at the selected tuning trial (18);
+# only lambda changes (config.LAMBDA_SWEEP, 0 to 1). Proxy setting as in tune.yaml, judged by validation k-NN.
+# About 40 minutes on a T4 for 11 runs. Re-running skips the values already in results/lambda_sweep.json.
+RUN_NAME: lambda_sweep
+MODES: [lambda_sweep]
+PRETRAIN_N: 20000
+NUM_EPOCHS: 15
+KNN_EVERY: 5
+KNN_BANK_N: 20000
+LATENT_DIM: 512
+LEARNING_RATE: 1.9878910020469472e-04
+N_PROJ: 4

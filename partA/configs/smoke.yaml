@@ -20,6 +20,7 @@ LATENT_DIM: 64
 ROBUSTNESS_ENCODERS: [smoke, null]
 ANALYZE_ENCODERS: [smoke, null]
 ANALYZE_TSNE_CLASSES: 5
+LAMBDA_SWEEP: [0.0, 1.0e-2]
 MODES: [pretrain, knn, linear_probe, finetune, robustness, analyze]
 EVAL_DATASETS: [tinyimagenet]  # CIFAR-100 download fails on a machine with an expired SSL root; use the full list elsewhere
 ENCODER_NAME: smoke
