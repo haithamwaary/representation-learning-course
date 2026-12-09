@@ -1,0 +1,10 @@
+pytorch-lightning
+torchmetrics
+torchvision
+tensorboard
+datasets
+pyyaml
+scikit-learn
+matplotlib
+pandas
+kornia

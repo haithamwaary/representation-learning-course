@@ -1,0 +1,3 @@
+# B2 figure: example augmentation chains (the default recipe and each ablated augmentation alone). No training.
+RUN_NAME: visualize
+MODES: [visualize]

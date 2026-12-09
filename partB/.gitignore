@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+
+dataset/
+outputs/
+tb_logs/
+*.ckpt
+*.pt
+*.npy
+*.db
+
+.DS_Store
+outputs_smoke/

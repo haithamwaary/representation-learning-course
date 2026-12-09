@@ -1,0 +1,23 @@
+# CPU smoke test on a tiny random subset. Not a result.
+RUN_NAME: smoke
+OUTPUT_DIR: outputs_smoke
+DATA_DIR: ../partA/dataset/  # reuse the cached Part A arrays locally; on Colab the default dataset/ is used
+DEBUG_N: 1500
+VAL_PER_CLASS: 2
+NUM_WORKERS: 0
+ACCELERATOR: cpu
+PRECISION: 32-true
+BATCH_SIZE: 64
+NUM_EPOCHS: 1
+LATENT_DIM: 64
+KNN_BANK_N: 500
+PROBE_EPOCHS: 2
+PROBE_WDS: [0.0]
+EVAL_DATASETS: [tinyimagenet]  # CIFAR-100 cannot download on this laptop (expired SSL root); the full list runs on Colab
+RUNS:
+  - {name: smoke_ntxent, LOSS: nt_xent, TEMPERATURE: 0.1}
+  - {name: smoke_dcl, LOSS: dcl, TEMPERATURE: 0.1}
+  - {name: smoke_au, LOSS: align_uniform, LAM: 1.0}
+  - {name: smoke_pair, LOSS: nt_xent, RECIPE: [crop, cutout], BATCH_SIZE: 32}
+EVAL_ENCODERS: [smoke_ntxent, smoke]
+MODES: [sweep, pretrain, knn, linear_probe, visualize]

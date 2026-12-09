@@ -1,0 +1,35 @@
+# Part B: contrastive losses and augmentations in SimCLR on Tiny-ImageNet
+
+Self-contained folder (built from `partA/` and the lec4 SimCLR pipeline). Run everything from inside `partB/`.
+
+**Model.** SimCLR (Chen et al., 2020) with the same small conv encoder as Part A (*h* = 512-d bottleneck) and a
+projection head 512 → 512 → 128. Two random views per image are made on the GPU with kornia (`augment.py`).
+**Losses** (`losses.py`): NT-Xent (baseline), DCL (Yeh et al., 2022) and alignment + uniformity (Wang & Isola, 2020).
+Every run also logs the alignment, the uniformity and the per-dimension std of the normalised *z* on the validation split.
+
+## Setup
+
+```bash
+pip install -r requirements.txt
+```
+
+Data and splits are the same as Part A (Tiny-ImageNet from Hugging Face, 50 images per class held out as validation,
+the official validation split as test, CIFAR-100 at 64×64 as the transfer set). Outputs go to `OUTPUT_DIR`
+(default `outputs/`; on Colab a Drive folder, see `colab_partB.ipynb`). Seed 42 everywhere.
+
+## Every run is `train.py` plus one config file
+
+| Step | Command | What it does |
+|---|---|---|
+| smoke test | `python train.py --config configs/smoke.yaml` | every mode on a tiny subset, CPU |
+| augmentation figure | `python train.py --config configs/visualize.yaml` | example views for the default recipe and each ablated augmentation |
+| B1 tuning | `python train.py --config configs/b1_tune.yaml` | 11 short runs: NT-Xent and DCL over τ, alignment + uniformity over λ |
+
+Short runs (the proxy setting): 100 images per class (20k) × 20 epochs, batch 256, judged by validation k-NN (20k bank).
+A sweep saves each run as soon as it ends and skips finished runs when started again.
+
+## Files
+
+`config.py` defaults · `losses.py` losses and metrics · `augment.py` GPU augmentations and the chain figure ·
+`model.py` encoder, `SimCLR`, `LinearProbe` · `datamodule.py` data and splits · `knn.py` k-NN · `callbacks.py`
+k-NN during training · `utils.py` config and results helpers · `train.py` all modes.
