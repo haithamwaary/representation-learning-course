@@ -1,0 +1,5 @@
+# B1: the best short-run encoder of each loss, evaluated with the Part A protocol: k-NN (90k bank) and the linear
+# probe, on Tiny-ImageNet and on CIFAR-100. Alignment, uniformity and the std of z come from the training logs.
+RUN_NAME: b1_eval
+MODES: [knn, linear_probe]
+EVAL_ENCODERS: [ntxent_t0.05, dcl_t0.05, au_l1]

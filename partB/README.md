@@ -23,7 +23,10 @@ the official validation split as test, CIFAR-100 at 64×64 as the transfer set).
 |---|---|---|
 | smoke test | `python train.py --config configs/smoke.yaml` | every mode on a tiny subset, CPU |
 | augmentation figure | `python train.py --config configs/visualize.yaml` | example views for the default recipe and each ablated augmentation |
-| B1 tuning | `python train.py --config configs/b1_tune.yaml` | 11 short runs: NT-Xent and DCL over τ, alignment + uniformity over λ |
+| B1 tuning | `python train.py --config configs/b1_tune.yaml` | 13 short runs: NT-Xent and DCL over τ, alignment + uniformity over λ |
+| B2 ablation | `python train.py --config configs/b2_ablation.yaml` | 15 short runs: crop, color, gray, blur, cutout alone and in pairs (NT-Xent, τ = 0.05) |
+| B1 batch size | `python train.py --config configs/b1_batch64.yaml` | the best setting of each loss at batch 64 |
+| B1 evaluation | `python train.py --config configs/b1_eval.yaml` | k-NN and linear probe of the best encoder of each loss, both datasets |
 
 Short runs (the proxy setting): 100 images per class (20k) × 20 epochs, batch 256, judged by validation k-NN (20k bank).
 A sweep saves each run as soon as it ends and skips finished runs when started again.

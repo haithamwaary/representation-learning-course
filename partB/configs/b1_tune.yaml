@@ -1,6 +1,6 @@
 # B1: the three losses in the proxy setting (20k class-balanced images x 20 epochs), SimCLR default recipe,
 # batch 256. Only tau (NT-Xent, DCL) or lambda (alignment + uniformity) changes. Selected by validation k-NN.
-# 11 short runs. A disconnect loses at most one run: run the cell again and finished runs are skipped.
+# 13 short runs (the last two were added after the first 11). A disconnect loses at most one run: run the cell again and finished runs are skipped.
 RUN_NAME: b1_tune
 MODES: [sweep]
 PRETRAIN_PER_CLASS: 100
@@ -19,3 +19,6 @@ RUNS:
   - {name: au_l0.5, LOSS: align_uniform, LAM: 0.5}
   - {name: au_l1, LOSS: align_uniform, LAM: 1.0}
   - {name: au_l2, LOSS: align_uniform, LAM: 2.0}
+  # added after the first 11 runs: tau = 0.05 was best for both NT-Xent and DCL, the edge of the grid, so one step lower
+  - {name: ntxent_t0.03, LOSS: nt_xent, TEMPERATURE: 0.03}
+  - {name: dcl_t0.03, LOSS: dcl, TEMPERATURE: 0.03}

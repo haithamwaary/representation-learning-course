@@ -1,0 +1,29 @@
+# B2: which augmentations matter? Proxy setting as in B1 (20k class-balanced images x 20 epochs, batch 256), with the
+# best B1 loss: NT-Xent at tau = 0.05. Pool: crop, color, gray, blur, cutout. Each one alone (5 runs) and every pair
+# (10 runs), applied to both views; a pair is applied in pool order (crop first, cutout last). Heatmap like SimCLR
+# Fig. 5. The full default recipe at the same setting is the B1 run ntxent_t0.05, so it is not repeated here.
+# 15 short runs. A disconnect loses at most one run: run the cell again and finished runs are skipped.
+RUN_NAME: b2_ablation
+MODES: [sweep]
+PRETRAIN_PER_CLASS: 100
+NUM_EPOCHS: 20
+KNN_EVERY: 5
+KNN_BANK_N: 20000
+LOSS: nt_xent
+TEMPERATURE: 0.05
+RUNS:
+  - {name: b2_crop, RECIPE: [crop]}
+  - {name: b2_color, RECIPE: [color]}
+  - {name: b2_gray, RECIPE: [gray]}
+  - {name: b2_blur, RECIPE: [blur]}
+  - {name: b2_cutout, RECIPE: [cutout]}
+  - {name: b2_crop_color, RECIPE: [crop, color]}
+  - {name: b2_crop_gray, RECIPE: [crop, gray]}
+  - {name: b2_crop_blur, RECIPE: [crop, blur]}
+  - {name: b2_crop_cutout, RECIPE: [crop, cutout]}
+  - {name: b2_color_gray, RECIPE: [color, gray]}
+  - {name: b2_color_blur, RECIPE: [color, blur]}
+  - {name: b2_color_cutout, RECIPE: [color, cutout]}
+  - {name: b2_gray_blur, RECIPE: [gray, blur]}
+  - {name: b2_gray_cutout, RECIPE: [gray, cutout]}
+  - {name: b2_blur_cutout, RECIPE: [blur, cutout]}

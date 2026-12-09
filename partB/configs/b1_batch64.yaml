@@ -1,0 +1,14 @@
+# B1: batch-size sensitivity. Each loss at its best B1 setting, now with batch 64 (63 x 2 = 126 negatives per view
+# instead of 510). Everything else as in b1_tune; the batch-256 run of the same setting is in b1_tune.json.
+# DCL drops the positive from the denominator and should lose less than NT-Xent when the batch shrinks.
+RUN_NAME: b1_batch64
+MODES: [sweep]
+PRETRAIN_PER_CLASS: 100
+NUM_EPOCHS: 20
+KNN_EVERY: 5
+KNN_BANK_N: 20000
+BATCH_SIZE: 64
+RUNS:
+  - {name: ntxent_t0.05_b64, LOSS: nt_xent, TEMPERATURE: 0.05}
+  - {name: dcl_t0.05_b64, LOSS: dcl, TEMPERATURE: 0.05}
+  - {name: au_l1_b64, LOSS: align_uniform, LAM: 1.0}
