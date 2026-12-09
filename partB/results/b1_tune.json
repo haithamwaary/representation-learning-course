@@ -274,6 +274,56 @@
       "val_zstd": 0.08766092360019684,
       "val_knn_top1": 0.07559999823570251,
       "val_knn_top5": 0.17990000545978546
+    },
+    "ntxent_t0.03": {
+      "loss": "nt_xent",
+      "temperature": 0.03,
+      "lam": 1.0,
+      "recipe": [
+        "crop",
+        "flip",
+        "color",
+        "gray",
+        "blur"
+      ],
+      "batch_size": 256,
+      "latent_dim": 512,
+      "projector_dim": 128,
+      "learning_rate": 0.001,
+      "epochs": 20,
+      "per_class": 100,
+      "train_loss": 4.316174030303955,
+      "val_loss": 4.536222457885742,
+      "val_align": 0.27052631974220276,
+      "val_uniform": -1.0092214345932007,
+      "val_zstd": 0.04474459961056709,
+      "val_knn_top1": 0.0786999985575676,
+      "val_knn_top5": 0.19179999828338623
+    },
+    "dcl_t0.03": {
+      "loss": "dcl",
+      "temperature": 0.03,
+      "lam": 1.0,
+      "recipe": [
+        "crop",
+        "flip",
+        "color",
+        "gray",
+        "blur"
+      ],
+      "batch_size": 256,
+      "latent_dim": 512,
+      "projector_dim": 128,
+      "learning_rate": 0.001,
+      "epochs": 20,
+      "per_class": 100,
+      "train_loss": 4.2653489112854,
+      "val_loss": 4.485432147979736,
+      "val_align": 0.301503449678421,
+      "val_uniform": -1.0979498624801636,
+      "val_zstd": 0.04657212644815445,
+      "val_knn_top1": 0.07739999890327454,
+      "val_knn_top5": 0.18719999492168427
     }
   }
 }
