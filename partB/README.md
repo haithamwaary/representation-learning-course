@@ -36,6 +36,16 @@ Full runs resume from their last checkpoint and are skipped once finished; the e
 Short runs (the proxy setting): 100 images per class (20k) × 20 epochs, batch 256, judged by validation k-NN (20k bank).
 A sweep saves each run as soon as it ends and skips finished runs when started again.
 
+## Analysis
+
+`analysis_partB.ipynb` is the record of the experiments: every table and figure, read from the small result files in
+`results/` (copied from the Colab outputs), with what each one showed. It runs locally:
+
+```bash
+python summarize_results.py   # every table as text
+python make_plots.py          # every figure to results/figures/, every table to results/tables/
+```
+
 ## Files
 
 `config.py` defaults · `losses.py` losses and metrics · `augment.py` GPU augmentations and the chain figure ·

@@ -1,0 +1,9 @@
+model,val_knn_top1,align,uniform,z_std
+"NT-Xent, short, batch 256",8.44,0.4774,-1.7521,0.0598
+"NT-Xent, short, batch 64",7.6,0.3813,-1.4633,0.0542
+"DCL, short, batch 256",8.16,0.4977,-1.7797,0.0602
+"DCL, short, batch 64",7.19,0.507,-1.8442,0.0615
+"Align + unif, short, batch 256",7.81,1.1503,-3.6073,0.087
+"Align + unif, short, batch 64",7.53,1.1248,-3.5124,0.086
+"SimCLR, default recipe (full)",13.12,0.7146,-2.7835,0.0755
+"SimCLR, best recipe (full)",13.01,0.6569,-2.8171,0.0764

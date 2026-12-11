@@ -1,0 +1,3 @@
+model,recipe,epochs,images,val_knn_top1,align,uniform,z_std,val_knn_top5,train_loss
+"SimCLR, default recipe",default,30,90k,13.12,0.7146,-2.7835,0.0755,28.25,2.5959
+"SimCLR, best recipe",crop + flip + color + gray,30,90k,13.01,0.6569,-2.8171,0.0764,27.81,2.2622

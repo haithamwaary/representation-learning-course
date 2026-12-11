@@ -1,0 +1,14 @@
+run,loss,tau,lambda,batch,recipe,knn_top1,knn_top5,align,uniform,z_std,train_loss,best_of_loss
+au_l0.5,Align + unif,,0.5,256,default,7.11,17.28,0.946,-3.1995,0.0857,-0.7193,False
+au_l1,Align + unif,,1.0,256,default,7.81,18.33,1.1503,-3.6073,0.087,-2.5604,True
+au_l2,Align + unif,,2.0,256,default,7.56,17.99,1.3656,-3.7831,0.0877,-6.2932,False
+dcl_t0.03,DCL,0.03,,256,default,7.74,18.72,0.3015,-1.0979,0.0466,4.2653,False
+dcl_t0.05,DCL,0.05,,256,default,8.16,20.11,0.4977,-1.7797,0.0602,4.0663,True
+dcl_t0.1,DCL,0.1,,256,default,8.1,19.75,1.0144,-3.394,0.0853,3.9341,False
+dcl_t0.2,DCL,0.2,,256,default,7.39,17.91,0.9541,-3.2437,0.0853,4.5612,False
+dcl_t0.5,DCL,0.5,,256,default,5.89,14.93,0.8551,-2.8535,0.0848,5.3615,False
+ntxent_t0.03,NT-Xent,0.03,,256,default,7.87,19.18,0.2705,-1.0092,0.0447,4.3162,False
+ntxent_t0.05,NT-Xent,0.05,,256,default,8.44,20.41,0.4774,-1.7521,0.0598,4.1437,True
+ntxent_t0.1,NT-Xent,0.1,,256,default,8.11,18.96,0.9243,-3.1468,0.0822,4.1269,False
+ntxent_t0.2,NT-Xent,0.2,,256,default,7.31,18.11,0.9826,-3.2839,0.0858,4.5811,False
+ntxent_t0.5,NT-Xent,0.5,,256,default,5.7,15.0,0.8696,-2.8576,0.0851,5.3859,False

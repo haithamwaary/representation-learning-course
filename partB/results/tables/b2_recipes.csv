@@ -1,0 +1,19 @@
+run,loss,tau,lambda,batch,recipe,knn_top1,knn_top5,align,uniform,z_std,train_loss,has_crop,n_aug
+b2_default_noblur,NT-Xent,0.05,,256,crop + flip + color + gray,9.49,22.35,0.4681,-1.9566,0.064,3.573,True,4
+b2_crop_color,NT-Xent,0.05,,256,crop + color,9.39,22.06,0.5498,-2.3311,0.0695,3.0546,True,2
+b2_crop_gray,NT-Xent,0.05,,256,crop + gray,9.39,22.71,0.4914,-2.9203,0.0783,1.5049,True,2
+b2_crop_color_gray,NT-Xent,0.05,,256,crop + color + gray,8.56,20.7,0.5275,-2.115,0.066,3.3169,True,3
+default (B1 ntxent_t0.05),NT-Xent,0.05,,256,default,8.44,20.41,0.4774,-1.7521,0.0598,4.1437,True,5
+b2_crop,NT-Xent,0.05,,256,crop,7.57,19.03,0.3427,-3.1926,0.0824,0.8076,True,1
+b2_crop_blur,NT-Xent,0.05,,256,crop + blur,7.37,17.65,0.3455,-3.118,0.0814,0.8827,True,2
+b2_crop_cutout,NT-Xent,0.05,,256,crop + cutout,7.26,18.33,0.3512,-3.1007,0.0811,0.8896,True,2
+b2_cutout,NT-Xent,0.05,,256,cutout,6.2,16.08,0.0849,-3.6902,0.0867,0.0028,False,1
+b2_blur_cutout,NT-Xent,0.05,,256,blur + cutout,5.64,15.3,0.099,-3.6158,0.086,0.0044,False,2
+b2_blur,NT-Xent,0.05,,256,blur,4.65,12.73,0.0044,-3.8154,0.0877,0.0002,False,1
+b2_color_cutout,NT-Xent,0.05,,256,color + cutout,3.94,11.54,0.2408,-3.5723,0.0862,0.0717,False,2
+b2_gray_cutout,NT-Xent,0.05,,256,gray + cutout,3.48,10.17,0.0974,-3.627,0.0863,0.0049,False,2
+b2_gray_blur,NT-Xent,0.05,,256,gray + blur,3.16,9.19,0.0075,-3.7858,0.0874,0.0004,False,2
+b2_gray,NT-Xent,0.05,,256,gray,3.1,9.21,0.0019,-3.8071,0.0876,0.0002,False,1
+b2_color_blur,NT-Xent,0.05,,256,color + blur,2.7,8.02,0.1261,-3.4867,0.0856,0.0535,False,2
+b2_color_gray,NT-Xent,0.05,,256,color + gray,2.58,7.55,0.1029,-3.5519,0.0861,0.0255,False,2
+b2_color,NT-Xent,0.05,,256,color,2.04,6.17,0.0989,-3.5441,0.0862,0.0485,False,1

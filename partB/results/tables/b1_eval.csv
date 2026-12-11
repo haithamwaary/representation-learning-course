@@ -1,0 +1,11 @@
+encoder,dataset,knn_top1,knn_top5,probe_top1,probe_top5,probe_wd
+Random encoder (Part A),Tiny-ImageNet,4.5,13.54,8.17,22.13,0.001
+Random encoder (Part A),CIFAR-100,18.93,39.35,21.75,46.5,0.001
+Contractive AE (Part A),Tiny-ImageNet,6.04,15.23,7.64,20.71,0.001
+Contractive AE (Part A),CIFAR-100,20.13,40.26,19.21,41.99,0.001
+NT-Xent (short run),Tiny-ImageNet,10.91,24.03,15.48,35.79,0.0
+NT-Xent (short run),CIFAR-100,25.12,47.68,27.41,55.61,0.0
+DCL (short run),Tiny-ImageNet,10.49,23.93,15.68,36.23,0.0
+DCL (short run),CIFAR-100,24.99,47.34,26.75,54.93,0.0
+Align + unif (short run),Tiny-ImageNet,9.88,22.66,14.01,33.39,0.0
+Align + unif (short run),CIFAR-100,24.81,47.28,27.1,54.74,0.0

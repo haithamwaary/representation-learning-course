@@ -1,0 +1,9 @@
+encoder,dataset,knn_top1,knn_top5,probe_top1,probe_top5,probe_wd
+Random encoder (Part A),Tiny-ImageNet,4.5,13.54,8.17,22.13,0.001
+Random encoder (Part A),CIFAR-100,18.93,39.35,21.75,46.5,0.001
+Contractive AE (Part A),Tiny-ImageNet,6.04,15.23,7.64,20.71,0.001
+Contractive AE (Part A),CIFAR-100,20.13,40.26,19.21,41.99,0.001
+"SimCLR, default recipe",Tiny-ImageNet,17.47,34.03,21.6,45.0,0.0001
+"SimCLR, default recipe",CIFAR-100,33.68,57.88,35.9,64.95,0.0
+"SimCLR, best recipe",Tiny-ImageNet,17.65,34.55,21.6,44.77,0.0
+"SimCLR, best recipe",CIFAR-100,31.61,55.45,35.12,64.84,0.0
