@@ -1,0 +1,5 @@
+# The two full runs, evaluated with the Part A protocol: k-NN (90k bank) and the linear probe, on Tiny-ImageNet and
+# CIFAR-100. Results already saved are skipped, so a rerun after a disconnect does only what is missing.
+RUN_NAME: eval_final
+MODES: [knn, linear_probe]
+EVAL_ENCODERS: [final_default, final_best]

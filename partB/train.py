@@ -73,8 +73,33 @@ def pretrain_once(name, checkpoint):
     return model, metrics
 
 
+def saved_results(run_name=None):
+    """The results file of a run (config.RUN_NAME by default), or {} if it does not exist yet."""
+    path = out_path("results", f"{run_name or config.RUN_NAME}.json")
+    return json.load(open(path)) if os.path.exists(path) else {}
+
+
+def best_b2_recipe():
+    """The recipe of the B2 run with the best validation k-NN top-1 (top-5 breaks a tie)."""
+    runs = saved_results("b2_ablation").get("sweep", {})
+    if not runs:
+        raise FileNotFoundError("RECIPE: best_b2 needs results/b2_ablation.json; run configs/b2_ablation.yaml first")
+    name = max(runs, key=lambda n: (runs[n]["val_knn_top1"], runs[n]["val_knn_top5"]))
+    print(f"Best B2 recipe: {runs[name]['recipe']} from {name} (val k-NN top-1 {100 * runs[name]['val_knn_top1']:.2f}%)")
+    return runs[name]["recipe"]
+
+
 def run_pretrain():
-    """One run (the two full runs of B2): encoder saved as RUN_NAME, metrics in results/RUN_NAME.json."""
+    """One run (the two full runs of B2): encoder saved as RUN_NAME, metrics in results/RUN_NAME.json.
+
+    A finished run is skipped; an unfinished one resumes from its last checkpoint. RECIPE: best_b2 takes the best
+    recipe of the B2 ablation, so the whole final step can run from one Colab cell.
+    """
+    if config.RUN_NAME in saved_results().get("pretrain", {}):
+        print(f"{config.RUN_NAME}: already done, skipped")
+        return
+    if config.RECIPE == "best_b2":
+        config.RECIPE = best_b2_recipe()
     model, metrics = pretrain_once(config.RUN_NAME, checkpoint=True)
     setting = current_setting()
     save_encoder(config.RUN_NAME, model.encoder, setting)
@@ -88,8 +113,7 @@ def run_sweep():
     Every result is saved as soon as its run ends, together with its encoder, and runs already in the results file
     are skipped, so a Colab disconnect loses at most one run.
     """
-    path = out_path("results", f"{config.RUN_NAME}.json")
-    done = json.load(open(path)).get("sweep", {}) if os.path.exists(path) else {}
+    done = saved_results().get("sweep", {})
     base = {k: getattr(config, k) for k in RUN_KEYS}
     for run in config.RUNS:
         name = run["name"]
@@ -120,10 +144,22 @@ def split_features(dm, encoder):
             extract_features(encoder, dm.test_dataloader()))
 
 
-def run_knn():
+def todo(section):
+    """The (dataset, encoder) pairs of EVAL_DATASETS x EVAL_ENCODERS not yet in the results file, so a rerun after a
+    disconnect only does what is missing."""
+    done = saved_results().get(section, {})
     for dataset in config.EVAL_DATASETS:
+        names = [n for n in config.EVAL_ENCODERS if f"{n}|{dataset}" not in done]
+        for n in set(config.EVAL_ENCODERS) - set(names):
+            print(f"{section} {n} on {dataset}: already done, skipped")
+        if names:
+            yield dataset, names
+
+
+def run_knn():
+    for dataset, names in todo("knn"):
         dm = make_dm(dataset)
-        for name in config.EVAL_ENCODERS:
+        for name in names:
             encoder = build_encoder(name)
             (bank_f, bank_y), (val_f, val_y), (test_f, test_y) = split_features(dm, encoder)
             test_scores = knn_scores(bank_f, bank_y, test_f, dm.num_classes)
@@ -156,9 +192,9 @@ def fit_probe(train, val, test, num_classes, wd):
 
 
 def run_linear_probe():
-    for dataset in config.EVAL_DATASETS:
+    for dataset, names in todo("linear_probe"):
         dm = make_dm(dataset)
-        for name in config.EVAL_ENCODERS:
+        for name in names:
             train, val, test = split_features(dm, build_encoder(name))
             fits = [fit_probe(train, val, test, dm.num_classes, wd) for wd in config.PROBE_WDS]
             best = max(fits, key=lambda r: r["val_top1"])  # weight decay chosen on validation

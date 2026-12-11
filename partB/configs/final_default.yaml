@@ -1,0 +1,10 @@
+# B2 full run 1: the best B1 loss (NT-Xent, tau = 0.05) with the SimCLR default recipe, on all 90k training images
+# for 30 epochs (the Part A pretraining budget). Checkpoints every epoch: after a disconnect it resumes; once finished
+# it is skipped.
+RUN_NAME: final_default
+MODES: [pretrain]
+PRETRAIN_PER_CLASS: null
+NUM_EPOCHS: 30
+LOSS: nt_xent
+TEMPERATURE: 0.05
+RECIPE: [crop, flip, color, gray, blur]

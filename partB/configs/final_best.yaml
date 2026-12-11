@@ -1,0 +1,10 @@
+# B2 full run 2: the same as final_default, but with the best recipe of the B2 ablation. "best_b2" is replaced at the
+# start of the run by the recipe of the b2_ablation run with the highest validation k-NN (top-5 breaks a tie), and the
+# chosen recipe is printed and saved with the results.
+RUN_NAME: final_best
+MODES: [pretrain]
+PRETRAIN_PER_CLASS: null
+NUM_EPOCHS: 30
+LOSS: nt_xent
+TEMPERATURE: 0.05
+RECIPE: best_b2

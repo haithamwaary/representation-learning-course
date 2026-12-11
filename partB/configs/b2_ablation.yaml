@@ -2,7 +2,7 @@
 # best B1 loss: NT-Xent at tau = 0.05. Pool: crop, color, gray, blur, cutout. Each one alone (5 runs) and every pair
 # (10 runs), applied to both views; a pair is applied in pool order (crop first, cutout last). Heatmap like SimCLR
 # Fig. 5. The full default recipe at the same setting is the B1 run ntxent_t0.05, so it is not repeated here.
-# 15 short runs. A disconnect loses at most one run: run the cell again and finished runs are skipped.
+# 17 short runs (the last two were added after the first 15). A disconnect loses at most one run: run the cell again and finished runs are skipped.
 RUN_NAME: b2_ablation
 MODES: [sweep]
 PRETRAIN_PER_CLASS: 100
@@ -27,3 +27,7 @@ RUNS:
   - {name: b2_gray_blur, RECIPE: [gray, blur]}
   - {name: b2_gray_cutout, RECIPE: [gray, cutout]}
   - {name: b2_blur_cutout, RECIPE: [blur, cutout]}
+  # added after the 15 runs: crop+color and crop+gray were the best pairs (both above the full default recipe) and
+  # blur hurt next to crop, so two combinations built from that
+  - {name: b2_crop_color_gray, RECIPE: [crop, color, gray]}
+  - {name: b2_default_noblur, RECIPE: [crop, flip, color, gray]}
