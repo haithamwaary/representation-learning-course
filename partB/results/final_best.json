@@ -1,0 +1,28 @@
+{
+  "pretrain": {
+    "final_best": {
+      "loss": "nt_xent",
+      "temperature": 0.05,
+      "lam": 1.0,
+      "recipe": [
+        "crop",
+        "flip",
+        "color",
+        "gray"
+      ],
+      "batch_size": 256,
+      "latent_dim": 512,
+      "projector_dim": 128,
+      "learning_rate": 0.001,
+      "epochs": 30,
+      "per_class": null,
+      "train_loss": 2.2622435092926025,
+      "val_loss": 2.5629327297210693,
+      "val_align": 0.6568835973739624,
+      "val_uniform": -2.817063808441162,
+      "val_zstd": 0.07635742425918579,
+      "val_knn_top1": 0.13009999692440033,
+      "val_knn_top5": 0.27810001373291016
+    }
+  }
+}
